@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Healing Garden Institute</title>
+    
+    <!-- EmailJS SDK -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Dancing+Script:wght@700&family=Lato:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- 1. COLORS & VARIABLES --- */
+        :root {
+            --primary: #86147B;       /* Deep Purple */
+            --primary-light: #a32d96;
+            --bg-color: #F3E9DC;      /* Cream/Beige */
+            --white: #ffffff;
+            --text-dark: #2d2d2d;
+            --text-light: #555555;
+            --warm-glow: rgba(255, 230, 240, 0.5);
+            --transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* --- 2. GLOBAL RESET & TYPOGRAPHY --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: var(--bg-color);
+            background: linear-gradient(135deg, #F3E9DC 0%, #fffbf5 100%);
+            color: var(--text-dark);
+            line-height: 1.7;
+            overflow-x: hidden;
+            position: relative;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Playfair Display', serif;
+            color: var(--primary);
+            line-height: 1.2;
+        }
+
+        /* Responsive Font Sizing using Clamp */
+        h1 { font-size: clamp(2.5rem, 5vw, 4.5rem); }
+        h2 { font-size: clamp(2rem, 4vw, 2.8rem); }
+        h3 { font-size: clamp(1.2rem, 2vw, 1.5rem); }
+        p { font-size: clamp(1rem, 1.5vw, 1.1rem); }
+
+        .brand-font {
+            font-family: 'Dancing Script', cursive;
+            font-weight: 700;
+        }
+
+        /* --- GLOBAL ANIMATED BACKGROUND PETALS --- */
+        .global-petals-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .global-petal {
+            position: absolute;
+            background-color: var(--primary);
+            border-radius: 50% 0 50% 0;
+            opacity: 0.12;
+            animation: drift-and-sway linear infinite;
+        }
+
+        @keyframes drift-and-sway {
+            0% { transform: translateY(-10vh) translateX(0) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.2; }
+            50% { transform: translateY(50vh) translateX(30px) rotate(180deg); }
+            80% { opacity: 0.2; }
+            100% { transform: translateY(110vh) translateX(-20px) rotate(360deg); opacity: 0; }
+        }
+
+        /* --- 3. NAVIGATION BAR --- */
+        nav {
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 0.8rem 2rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 15px rgba(134, 20, 123, 0.05);
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            transition: var(--transition);
+        }
+
+        .logo-container {
+            display: flex;
+            flex-direction: column;
+            text-decoration: none;
+            cursor: pointer;
+            z-index: 1001;
+            margin-right: 2rem;
+        }
+
+        .logo-text {
+            font-family: 'Pinyon Script', cursive; 
+            font-weight: 400; 
+            font-size: clamp(2rem, 4vw, 2.8rem); /* Responsive Logo Size */
+            color: var(--primary);
+            line-height: 1.1;
+        }
+
+        .logo-tagline {
+            font-family: 'Lato', sans-serif;
+            font-size: 0.7rem;
+            color: var(--primary);
+            margin-top: 2px;
+            margin-left: auto;
+            letter-spacing: 0.5px;
+            font-weight: 400;
+        }
+
+        .nav-links-container {
+            display: flex;
+            justify-content: flex-end;
+            width: 100%;
+            padding-right: 2rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-links a.nav-item {
+            text-decoration: none;
+            color: var(--text-light);
+            font-weight: 500;
+            font-size: 1rem;
+            transition: var(--transition);
+            position: relative;
+            padding-bottom: 5px;
+        }
+
+        .nav-links a.nav-item:hover, .nav-links a.nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-links a.nav-item::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: 0;
+            left: 0;
+            background-color: var(--primary);
+            transition: var(--transition);
+        }
+
+        .nav-links a.nav-item:hover::after, .nav-links a.nav-item.active::after {
+            width: 100%;
+        }
+
+        .btn-nav {
+            background-color: var(--primary);
+            color: var(--white) !important;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 15px rgba(134, 20, 123, 0.2);
+            transition: transform 0.2s ease, background-color 0.3s ease, box-shadow 0.3s ease;
+            text-decoration: none !important;
+            white-space: nowrap; /* Prevent button text wrapping */
+        }
+
+        .btn-nav::after { display: none !important; }
+
+        .btn-nav:hover {
+            background-color: var(--primary-light);
+            transform: scale(1.05);
+            color: var(--white) !important;
+            box-shadow: 0 6px 20px rgba(134, 20, 123, 0.3), 0 0 15px var(--warm-glow);
+            text-decoration: none !important;
+        }
+
+        .mobile-toggle {
+            display: none;
+            font-size: 1.8rem;
+            color: var(--primary);
+            cursor: pointer;
+            z-index: 1001;
+            grid-column: 3; 
+        }
+
+        /* --- 4. PAGE TRANSITIONS --- */
+        main {
+            padding-top: 100px;
+            min-height: 100vh;
+            position: relative;
+            z-index: 2;
+        }
+
+        .page-section {
+            display: none;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease-out, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .page-section.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .page-section.fading-out {
+            display: block;
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* --- 5. HERO SECTION --- */
+        .hero {
+            min-height: 85vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            padding: 2rem 0; /* Add padding for smaller vertical screens */
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            z-index: 1;
+            animation: subtle-pulse 8s ease-in-out infinite alternate;
+        }
+        .blob-1 { top: -10%; right: -5%; width: 400px; height: 400px; background: #dac0e3; }
+        .blob-2 { bottom: -10%; left: -10%; width: 500px; height: 500px; background: #ebdcc8; animation-delay: 4s; }
+
+        @keyframes subtle-pulse {
+            0% { transform: scale(1); opacity: 0.4; }
+            100% { transform: scale(1.1); opacity: 0.5; }
+        }
+
+        .petal-stream-container {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        /* Flower Animations */
+        .flower-spin { animation: spin-flower 20s linear infinite; transform-origin: center; }
+        .flower-sway { animation: sway-flower 6s ease-in-out infinite alternate; transform-origin: bottom center; }
+
+        @keyframes spin-flower { 100% { transform: rotate(360deg); } }
+        @keyframes sway-flower { 0% { transform: rotate(-5deg); } 100% { transform: rotate(5deg); } }
+
+        .hero-content h1 { margin-bottom: 1.5rem; line-height: 1.2; }
+        .hero-tagline { font-size: clamp(1.2rem, 2.5vw, 1.8rem); color: var(--primary); margin-bottom: 2rem; font-weight: 300; font-style: italic; }
+        .hero-content p { margin-bottom: 2.5rem; max-width: 800px; margin-left: auto; margin-right: auto; }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--primary);
+            color: var(--white);
+            padding: 1rem 2.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            border: 2px solid var(--primary);
+            cursor: pointer;
+            font-size: 1rem;
+            position: relative;
+            overflow: hidden;
+            margin: 0.5rem; /* Add spacing for stacking on mobile */
+        }
+        .btn:hover { background-color: var(--primary-light); border-color: var(--primary-light); transform: translateY(-3px); box-shadow: 0 12px 25px rgba(134, 20, 123, 0.2), 0 0 15px var(--warm-glow); }
+        .btn-outline { background-color: transparent; color: var(--primary); }
+        .btn-outline:hover { background-color: var(--primary); color: var(--white); box-shadow: 0 12px 25px rgba(134, 20, 123, 0.2), 0 0 15px var(--warm-glow); }
+
+        /* --- 6. ABOUT PAGE --- */
+        .about-intro { text-align: center; max-width: 900px; margin: 0 auto 4rem auto; }
+        .about-subsection { margin-bottom: 6rem; }
+        .who-we-are-split { display: flex; align-items: flex-start; gap: 4rem; }
+        
+        .who-image {
+            flex: 1;
+            height: 550px; 
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            background-color: #f0f0f0;
+        }
+        .who-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top;
+            transition: transform 0.8s ease;
+        }
+        .who-image:hover img { transform: scale(1.03); }
+
+        .who-text { flex: 1.2; }
+        .who-text p { margin-bottom: 1.2rem; }
+
+        /* Responsive Grid for "What We Do" */
+        .what-we-do-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); /* Optimized for mobile width */
+            gap: 2rem; 
+        }
+        .what-card { background: white; padding: 2.5rem; border-radius: 15px; border-top: 4px solid var(--primary); box-shadow: 0 5px 20px rgba(0,0,0,0.03); text-align: left; transition: var(--transition); }
+        .what-card:hover { transform: translateY(-8px); box-shadow: 0 15px 30px rgba(134, 20, 123, 0.1), 0 0 20px var(--warm-glow); }
+
+        /* How We Can Help */
+        .how-help-container { background: #fff; padding: 4rem; border-radius: 30px; display: flex; flex-direction: column; gap: 2rem; box-shadow: 0 20px 50px rgba(134, 20, 123, 0.05); position: relative; overflow: hidden; border: 1px solid rgba(134, 20, 123, 0.1); }
+        .welcome-list { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem; justify-content: center; }
+        .welcome-badge { background-color: #fcf6fa; color: var(--primary); padding: 0.5rem 1.2rem; border-radius: 50px; font-weight: 600; border: 1px solid rgba(134, 20, 123, 0.2); transition: all 0.3s ease; }
+        .welcome-badge:hover { background-color: var(--primary); color: #fff; transform: translateY(-2px); }
+
+        /* --- 7. SERVICES --- */
+        .services-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); /* Optimized for mobile width */
+            gap: 2.5rem; 
+            margin-top: 3rem; 
+        }
+        .card { background: var(--white); padding: 3rem; border-radius: 20px; border: 1px solid rgba(134, 20, 123, 0.05); transition: var(--transition); display: flex; flex-direction: column; align-items: flex-start; }
+        .card h3 { margin-bottom: 1rem; }
+        .card p { color: var(--text-light); }
+        .card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(134, 20, 123, 0.1), 0 0 25px var(--warm-glow); border-color: rgba(134, 20, 123, 0.2); }
+        .icon-box { width: 50px; height: 50px; background-color: var(--bg-color); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem; transition: var(--transition); }
+        .card:hover .icon-box { background-color: var(--primary); }
+        .card:hover .icon-box svg { stroke: var(--white); }
+        .icon-box svg { width: 24px; height: 24px; stroke: var(--primary); stroke-width: 2; fill: none; transition: var(--transition); }
+
+        /* --- 8. CONTACT --- */
+        .contact-wrapper { display: flex; gap: 3rem; background: var(--white); border-radius: 30px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.05); transition: var(--transition); }
+        .contact-sidebar { background-color: var(--primary); color: var(--white); padding: 4rem; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 2rem; position: relative; overflow: hidden; }
+        .contact-main { flex: 1.5; padding: 4rem; }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-control { width: 100%; padding: 1rem; border: 2px solid #eee; border-radius: 10px; font-family: inherit; font-size: 1rem; outline: none; transition: var(--transition); }
+        .form-control:focus { border-color: var(--primary); background-color: #fcf6fa; box-shadow: 0 0 10px var(--warm-glow); }
+
+        /* --- 9. UTILITIES --- */
+        .section-padding { padding: 6rem 0; }
+        .text-center { text-align: center; }
+        .mb-4 { margin-bottom: 1rem; }
+        .mb-8 { margin-bottom: 2rem; }
+        .floral-header { display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 2rem; }
+        .floral-icon { width: 35px; height: 35px; fill: var(--primary); opacity: 0.8; filter: drop-shadow(0 2px 4px rgba(134, 20, 123, 0.2)); }
+        
+        /* Sound Toggle */
+        .sound-toggle { position: fixed; bottom: 30px; right: 30px; width: 50px; height: 50px; background-color: var(--white); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.1); z-index: 2000; transition: all 0.3s ease; border: 2px solid transparent; }
+        .sound-toggle:hover { transform: scale(1.1); box-shadow: 0 6px 20px rgba(0,0,0,0.15), 0 0 15px var(--warm-glow); }
+        .sound-toggle.playing { border-color: var(--primary); background-color: #fcf6fa; }
+        .sound-toggle.playing svg { fill: var(--primary); }
+        .sound-icon { width: 24px; height: 24px; fill: var(--text-light); transition: fill 0.3s ease; }
+
+        /* Petal Pop */
+        .petal-pop { position: absolute; width: 12px; height: 12px; background-color: var(--primary); border-radius: 50% 0 50% 0; pointer-events: none; z-index: 9999; animation: float-away 1s ease-out forwards; }
+        @keyframes float-away { 0% { transform: translate(0, 0) rotate(0deg); opacity: 1; } 100% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)); opacity: 0; } }
+
+        /* Footer */
+        footer { background-color: var(--primary); color: var(--white); padding: 4rem 0; margin-top: 6rem; text-align: center; position: relative; overflow: hidden; }
+        footer a { color: rgba(255,255,255,0.8); text-decoration: none; margin: 0 10px; transition: var(--transition); }
+        footer a:hover { color: var(--white); }
+
+        /* --- RESPONSIVE MEDIA QUERIES --- */
+        
+        /* Tablet & Mobile (Max Width 1024px) */
+        @media (max-width: 1024px) {
+            nav { padding: 0.8rem 1.5rem; }
+            .nav-links-container { padding-right: 0; }
+            .who-we-are-split { gap: 2rem; }
+            .who-image { height: 450px; }
+        }
+
+        /* Mobile Layout (Max Width 900px) */
+        @media (max-width: 900px) {
+            nav { grid-template-columns: 1fr auto; }
+            
+            /* Mobile Navigation Drawer */
+            .nav-links-container {
+                position: fixed;
+                top: 0;
+                right: -100%; /* Hidden by default */
+                width: 80%;
+                height: 100vh;
+                background-color: var(--white);
+                flex-direction: column;
+                justify-content: center;
+                box-shadow: -5px 0 20px rgba(0,0,0,0.1);
+                transition: 0.4s ease;
+                z-index: 999;
+                padding: 2rem;
+            }
+            .nav-links-container.active { right: 0; } /* Slide in */
+            
+            .nav-links { flex-direction: column; gap: 2rem; width: 100%; }
+            .nav-links a.nav-item { font-size: 1.2rem; }
+            
+            .mobile-toggle { display: block; grid-column: 2; }
+            
+            /* Stack Columns */
+            .who-we-are-split, .contact-wrapper { flex-direction: column; }
+            
+            .who-image { width: 100%; height: 400px; margin-bottom: 1.5rem; }
+            
+            .contact-sidebar, .contact-main { padding: 3rem 2rem; }
+            
+            .section-padding { padding: 4rem 0; }
+            .about-subsection { margin-bottom: 4rem; }
+            
+            .hero-content h1 { font-size: 3rem; }
+        }
+
+        /* Small Mobile Devices (Max Width 480px) */
+        @media (max-width: 480px) {
+            .logo-text { font-size: 2rem; }
+            .logo-tagline { font-size: 0.6rem; }
+            
+            .btn { width: 100%; margin: 0.5rem 0; }
+            .btn-outline { margin-left: 0; }
+            
+            .hero { padding: 1rem 0; }
+            
+            /* Reduce padding to maximize screen space */
+            .section-padding { padding: 3rem 0; }
+            .how-help-container, .what-card, .card { padding: 2rem 1.5rem; }
+            
+            .who-image { height: 300px; }
+            
+            .sound-toggle { bottom: 20px; right: 20px; width: 40px; height: 40px; }
+            .sound-icon { width: 20px; height: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Global Background Falling Petals Container -->
+    <div class="global-petals-container" id="global-petals"></div>
+
+    <!-- AUDIO PLAYER -->
+    <audio id="garden-ambience" loop autoplay>
+        <source src="Healer (Instrumental).mp3">
+        Your browser does not support audio.
+    </audio>
+    
+    <!-- SOUND TOGGLE BUTTON -->
+    <div class="sound-toggle playing" onclick="toggleSound()" title="Toggle Garden Ambience">
+        <svg id="icon-muted" class="sound-icon" viewBox="0 0 24 24" style="display: none;">
+            <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73 4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+        </svg>
+        <svg id="icon-playing" class="sound-icon" viewBox="0 0 24 24">
+            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+        </svg>
+    </div>
+
+    <!-- NAVIGATION -->
+    <nav>
+        <!-- Logo Left -->
+        <a href="#" onclick="showPage('home')" class="logo-container">
+            <div class="logo-text">The Healing Garden Institute</div>
+            <div class="logo-tagline">Nurture. Care. Bloom.</div>
+        </a>
+        
+        <!-- Right Aligned Links & Button -->
+        <div class="nav-links-container" id="navLinks">
+            <ul class="nav-links">
+                <li><a href="#" onclick="showPage('home')" id="link-home" class="nav-item active">Home</a></li>
+                <li><a href="#" onclick="showPage('about')" id="link-about" class="nav-item">About</a></li>
+                <li><a href="#" onclick="showPage('services')" id="link-services" class="nav-item">Services</a></li>
+                <li><a href="#" onclick="showPage('contact')" id="link-contact" class="nav-item">Contact</a></li>
+                <li><a href="#" onclick="showPage('book')" class="btn-nav">Book a Session</a></li>
+            </ul>
+        </div>
+
+        <!-- Mobile Toggle -->
+        <div class="mobile-toggle" onclick="toggleMenu()">☰</div>
+    </nav>
+
+    <main>
+        <!-- HOME PAGE -->
+        <section id="home" class="page-section active">
+            <div class="hero">
+                <div class="blob blob-1"></div>
+                <div class="blob blob-2"></div>
+                
+                <!-- Animated Flowers -->
+                <div class="petal-stream-container">
+                    <svg class="bouquet-corner bouquet-top-left flower-sway" viewBox="0 0 200 200" style="top: -20px; left: -20px; opacity: 0.2;">
+                         <path d="M100 100 C 100 50, 150 50, 150 100 C 150 150, 100 150, 100 100" fill="currentColor" opacity="0.5"/>
+                         <path d="M100 100 C 50 100, 50 50, 100 50 C 150 50, 150 100, 100 100" fill="currentColor" opacity="0.3" transform="rotate(45 100 100)"/>
+                         <circle cx="100" cy="100" r="15" fill="var(--primary)"/>
+                    </svg>
+                    <svg class="bouquet-corner bouquet-bottom-right flower-spin" viewBox="0 0 200 200" style="bottom: -50px; right: -50px; width: 400px; height: 400px; opacity: 0.1;">
+                         <path d="M100 100 L100 20 M100 100 L180 100 M100 100 L100 180 M100 100 L20 100" stroke="currentColor" stroke-width="2"/>
+                         <circle cx="100" cy="20" r="10" fill="currentColor"/>
+                         <circle cx="180" cy="100" r="10" fill="currentColor"/>
+                         <circle cx="100" cy="180" r="10" fill="currentColor"/>
+                         <circle cx="20" cy="100" r="10" fill="currentColor"/>
+                    </svg>
+                </div>
+
+                <div class="container hero-content">
+                    <h1 class="brand-font">Bloom Where You Are Planted</h1>
+                    <h2 class="hero-tagline brand-font">Nurture. Care. Bloom.</h2>
+                    <p>Welcome to The Healing Garden Institute - a nurturing space created just for you, where your heart is understood, your story is held gently, and you have room to grow at your own pace.</p>
+                    <div>
+                        <a href="#" onclick="showPage('book')" class="btn">Book a Session</a>
+                        <a href="#" onclick="showPage('services')" class="btn btn-outline">Explore Services</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABOUT PAGE -->
+        <section id="about" class="page-section">
+            <div class="container section-padding">
+                <!-- WHO WE ARE (Intro) -->
+                <div class="about-intro">
+                    <div class="floral-header">
+                        <svg class="floral-icon" viewBox="0 0 24 24"><path d="M12 2C7 2 5 6 5 8c0 4 5 10 7 12 2-2 7-8 7-12 0-2-2-6-7-6zm0 14c-1.5-2-4-6-4-8 0-1 1-3 4-3s4 2 4 3c0 2-2.5 6-4 8z"/></svg>
+                        <h2 style="margin: 0;">About The Healing Garden Institute</h2>
+                        <svg class="floral-icon" viewBox="0 0 24 24" style="transform: scaleX(-1);"><path d="M12 2C7 2 5 6 5 8c0 4 5 10 7 12 2-2 7-8 7-12 0-2-2-6-7-6zm0 14c-1.5-2-4-6-4-8 0-1 1-3 4-3s4 2 4 3c0 2-2.5 6-4 8z"/></svg>
+                    </div>
+                    <p style="color: var(--text-light); margin-bottom: 1.5rem;">Here, healing doesn't rush. It meets you softly... with care, warmth, and understanding.</p>
+                    <p style="color: var(--text-light);">Whether you're a child trying to make sense of big feelings, a teen navigating change, an adult searching for clarity, or a parent longing to reconnect with your child — you are seen here.</p>
+                </div>
+
+                <!-- MEET THE COACH -->
+                <div class="about-subsection">
+                    <div class="who-we-are-split">
+                        <div class="who-image">
+                            <!-- Ensure file is named exactly this -->
+                            <img src="photo_2025-11-30_20-03-18.jpg" alt="Similoluwa Olunloyo" onerror="this.onerror=null; this.src='https://via.placeholder.com/400x500?text=Similoluwa+Olunloyo';">
+                        </div>
+                        <div class="who-text">
+                            <h3 style="margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 1px; font-size: 0.9rem; color: var(--primary);">Meet The Coach</h3>
+                            <h2 style="margin-bottom: 1.5rem;">Similoluwa Olunloyo</h2>
+                            <p>Behind The Healing Garden Institute is Similoluwa Olunloyo — a Teen Coach, Counsellor, and Therapist devoted to helping young people and families heal, grow, and rediscover themselves.</p>
+                            <p>For over five years, she has guided more than 2,000 children, teens, parents, and families through emotional struggles, transitions, and personal change.</p>
+                            <p>What sets Similoluwa apart is her presence. She is warm, patient, and deeply passionate about creating a space where teens feel safe to open up and families feel understood. She helps teens navigate emotions, supports parents in reconnecting with their children, and nurtures families back into harmony.</p>
+                            <p style="font-style: italic; color: var(--primary);">Her promise: to walk with you, hold space for you, and help you bloom — one gentle step at a time.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- WHAT WE DO -->
+                <div class="about-subsection" style="background-color: #fdfbf7; padding: 4rem; border-radius: 20px;">
+                    <div class="text-center mb-8">
+                        <h2 style="margin-bottom: 1rem;">What We Do</h2>
+                        <p style="max-width: 700px; margin: 0 auto; color: var(--text-light);">We walk with you through life's tender moments that weigh on your heart, the emotions you can't put into words, and the seasons when everything feels overwhelming.</p>
+                    </div>
+                    <div class="what-we-do-grid">
+                        <div class="what-card">
+                            <h3 style="margin-bottom: 1rem;">The Feelings</h3>
+                            <p style="color: var(--text-light);">We help you understand your emotions, heal from what has hurt, and grow into a version of yourself that feels free, grounded, and whole.</p>
+                        </div>
+                        <div class="what-card">
+                            <h3 style="margin-bottom: 1rem;">The Safe Space</h3>
+                            <p style="color: var(--text-light);">Sometimes, what you need isn't answers, but a quiet, safe space where someone listens, understands, and holds your story with care.</p>
+                        </div>
+                        <div class="what-card">
+                            <h3 style="margin-bottom: 1rem;">The Connection</h3>
+                            <p style="color: var(--text-light);">We create spaces where children feel brave enough to open up, teens feel understood beyond their struggles, and families learn to listen to one another again.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HOW WE CAN HELP -->
+                <div class="about-subsection">
+                    <div class="how-help-container">
+                        <div class="text-center">
+                            <h2 style="margin-bottom: 1.5rem;">How We Can Help</h2>
+                            <p style="color: var(--text-light); margin-bottom: 2rem;">At The Healing Garden Institute, we hold space for healing, growth, and gentle transformation. We listen to the words you speak, and to the ones you can't express yet.</p>
+                        </div>
+                        <div class="text-center">
+                             <p style="font-size: 1.2rem; color: var(--primary); margin-bottom: 1rem;">We welcome:</p>
+                             <div class="welcome-list">
+                                 <span class="welcome-badge">Children & Pre-teens</span>
+                                 <span class="welcome-badge">Teenagers</span>
+                                 <span class="welcome-badge">Adults</span>
+                                 <span class="welcome-badge">Parents & Guardians</span>
+                                 <span class="welcome-badge">Families</span>
+                             </div>
+                        </div>
+                        <div class="text-center" style="margin-top: 2rem;">
+                             <p>We don't rush. We don't force. We walk with you, step by step, at your pace towards wholeness.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SERVICES PAGE -->
+        <section id="services" class="page-section">
+            <div class="container section-padding">
+                <div class="text-center">
+                    <div class="floral-header">
+                        <h2 style="margin: 0;">Our Services</h2>
+                    </div>
+                    <p class="mb-8" style="color: var(--text-light);">Holistic care tailored to your specific needs.</p>
+                </div>
+                
+                <div class="services-grid">
+                    <div class="card">
+                        <div class="icon-box"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg></div>
+                        <h3>Counselling for Teens & Adults</h3>
+                        <p>Safe, one-on-one conversations that nurture the heart, soothe the mind and support emotional healing.</p>
+                    </div>
+                    <div class="card">
+                        <div class="icon-box"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
+                        <h3>Personal Development & Life Coaching</h3>
+                        <p>Gentle guidance that helps you grow in confidence, identity, communication and emotional strength.</p>
+                    </div>
+                    <div class="card">
+                        <div class="icon-box"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></div>
+                        <h3>Parent Coaching & Support</h3>
+                        <p>A soft place for parents who want to understand their children better, build deeper connections, and create a healthier home.</p>
+                    </div>
+                    <div class="card">
+                        <div class="icon-box"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></div>
+                        <h3>Family & Group Sessions</h3>
+                        <p>Supportive sessions that help families communicate, listen, and reconnect with empathy and love.</p>
+                    </div>
+                </div>
+
+                <div class="text-center" style="margin-top: 4rem;">
+                    <p style="margin-bottom: 2rem; font-size: 1.1rem;">Together, we rebuild understanding one conversation at a time.</p>
+                    <a href="#" onclick="showPage('contact')" class="btn">Get in Touch</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- BOOKING PAGE -->
+        <section id="book" class="page-section">
+            <div class="container section-padding">
+                <div class="contact-wrapper">
+                    <div class="contact-sidebar">
+                        <div>
+                            <h2 style="color: white; margin-bottom: 1rem;">Let's Begin</h2>
+                            <p style="opacity: 0.9; margin-bottom: 2rem;">If your heart is looking for a place where healing feels gentle, or if your family longs for a fresh start... We're here.</p>
+                        </div>
+                        <div>
+                            <p style="margin-bottom: 1rem; display: flex; align-items: center; gap: 10px;">
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                                +234 813 160 1393
+                            </p>
+                            <p style="display: flex; align-items: center; gap: 10px;">
+                                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                                healinggardeninstitute@gmail.com
+                            </p>
+                        </div>
+                    </div>
+                    <div class="contact-main">
+                        <h2 class="mb-4">Book Your Session</h2>
+                        <p style="margin-bottom: 2rem; color: var(--text-light);">We schedule all our appointments via Calendly to make finding a time easy for you. Click below to view available slots.</p>
+                        
+                        <!-- CALENDLY BUTTON -->
+                        <!-- REPLACE "https://calendly.com/" WITH YOUR ACTUAL LINK -->
+                        <a href="https://calendly.com/oluwasaanumil/30min" target="_blank" class="btn" style="display: inline-block; width: auto; text-align: center;">Schedule Appointment</a>
+                        
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT PAGE -->
+        <section id="contact" class="page-section">
+            <div class="container section-padding">
+                <div class="text-center">
+                    <div class="floral-header">
+                        <h2 style="margin: 0;">Get In Touch</h2>
+                    </div>
+                    <p style="max-width: 600px; margin: 0 auto 3rem auto; color: var(--text-light);">If your heart is looking for a place where healing feels gentle, if your child needs understanding, or if you simply want to feel whole again.</p>
+                </div>
+                <div class="contact-wrapper">
+                    <div class="contact-main" style="flex: 1;">
+                        <h3 class="mb-4">Contact Details</h3>
+                        
+                        <div style="margin-bottom: 2rem;">
+                            <h4 style="margin-bottom: 0.5rem;">Location</h4>
+                            <p style="color: var(--text-light);">Abuja, Nigeria</p>
+                        </div>
+
+                        <div style="margin-bottom: 2rem;">
+                            <h4 style="margin-bottom: 0.5rem;">Email</h4>
+                            <p style="color: var(--text-light);">healinggardeninstitute@gmail.com</p>
+                        </div>
+
+                        <div>
+                            <h4 style="margin-bottom: 0.5rem;">Phone</h4>
+                            <p style="color: var(--text-light);">+234 813 160 1393</p>
+                        </div>
+                    </div>
+                    <div class="contact-main" style="background-color: #fafafa;">
+                        <h3 class="mb-4">Send a Message</h3>
+                        <p style="margin-bottom: 1.5rem; font-style: italic;">"Healing starts here - softly, beautifully, and at your own pace."</p>
+                        <form onsubmit="sendContactMessage(event)">
+                            <div class="form-group">
+                                <label>Name</label>
+                                <input type="text" class="form-control" id="msg-name" placeholder="Your Name">
+                            </div>
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" class="form-control" id="msg-email" placeholder="Your Email">
+                            </div>
+                            <div class="form-group">
+                                <label>Message</label>
+                                <textarea class="form-control" id="msg-body" rows="5" placeholder="How can we help?"></textarea>
+                            </div>
+                            <button type="submit" class="btn" style="width: 100%;">Send Message</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+            <h2 class="brand-font" style="font-size: 2.5rem;">The Healing Garden Institute</h2>
+            <p style="opacity: 0.8; margin-bottom: 2rem;">Cultivating mental wellness and emotional growth in a safe, supportive environment.</p>
+            <div>
+                <a href="#" onclick="showPage('home')">Home</a>
+                <a href="#" onclick="showPage('about')">About</a>
+                <a href="#" onclick="showPage('services')">Services</a>
+                <a href="#" onclick="showPage('contact')">Contact</a>
+            </div>
+            <p style="margin-top: 3rem; font-size: 0.8rem; opacity: 0.6;">&copy; 2025 The Healing Garden Institute. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // --- EMAIL CONFIGURATION ---
+        // 1. Go to emailjs.com, sign up for free.
+        // 2. Add 'Gmail' service.
+        // 3. Create a template.
+        // 4. Paste keys below:
+        
+        (function(){
+            // REPLACE WITH YOUR PUBLIC KEY
+            emailjs.init("5ye98ylMGPVMdK2bL"); 
+        })();
+
+        function sendContactMessage(event) {
+            event.preventDefault();
+            
+            // Show loading state (optional)
+            const btn = event.target.querySelector('button');
+            const originalText = btn.innerText;
+            btn.innerText = "Sending...";
+
+            const params = {
+                from_name: document.getElementById("msg-name").value,
+                from_email: document.getElementById("msg-email").value,
+                message: document.getElementById("msg-body").value,
+            };
+
+            // REPLACE 'YOUR_SERVICE_ID' and 'YOUR_TEMPLATE_ID'
+            emailjs.send("service_8jw92do", "template_kb8sq95", params)
+                .then(function(res) {
+                    alert("Message sent successfully! We will get back to you soon.");
+                    btn.innerText = "Sent!";
+                    event.target.reset(); // Clear the form
+                })
+                .catch(function(err) {
+                    alert("Failed to send message. Please try again or email us directly.");
+                    console.error("EmailJS Error:", err);
+                    btn.innerText = originalText;
+                });
+        }
+
+        // --- PAGE TRANSITION LOGIC ---
+        function showPage(pageId) {
+            const currentlyActive = document.querySelector('.page-section.active');
+            const targetPage = document.getElementById(pageId);
+
+            if (currentlyActive && currentlyActive.id === pageId) return;
+
+            // Update Nav State
+            const navLinks = document.querySelectorAll('.nav-links a.nav-item');
+            navLinks.forEach(link => link.classList.remove('active'));
+            const activeLink = document.getElementById('link-' + pageId);
+            if(activeLink) activeLink.classList.add('active');
+
+            // Close Mobile Menu
+            const navContainer = document.getElementById('navLinks');
+            navContainer.classList.remove('active');
+            
+            // Transition
+            if (currentlyActive) {
+                currentlyActive.classList.add('fading-out');
+                setTimeout(() => {
+                    currentlyActive.classList.remove('active');
+                    currentlyActive.classList.remove('fading-out');
+                    targetPage.classList.add('active');
+                    window.scrollTo(0, 0);
+                }, 500); // Matches CSS transition time
+            } else {
+                targetPage.classList.add('active');
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function toggleMenu() {
+            const navContainer = document.getElementById('navLinks');
+            navContainer.classList.toggle('active');
+        }
+
+        // --- AUDIO LOGIC ---
+        document.addEventListener('DOMContentLoaded', function() {
+            const audio = document.getElementById('garden-ambience');
+            const toggleBtn = document.querySelector('.sound-toggle');
+            const iconMuted = document.getElementById('icon-muted');
+            const iconPlaying = document.getElementById('icon-playing');
+
+            const setPlayingState = () => {
+                toggleBtn.classList.add('playing');
+                iconMuted.style.display = 'none';
+                iconPlaying.style.display = 'block';
+            };
+
+            audio.play().then(setPlayingState).catch(() => {
+                const playOnInteraction = () => {
+                    audio.play().then(setPlayingState);
+                    document.removeEventListener('click', playOnInteraction);
+                };
+                document.addEventListener('click', playOnInteraction);
+            });
+        });
+
+        function toggleSound() {
+            const audio = document.getElementById('garden-ambience');
+            const toggleBtn = document.querySelector('.sound-toggle');
+            const iconMuted = document.getElementById('icon-muted');
+            const iconPlaying = document.getElementById('icon-playing');
+
+            if (audio.paused) {
+                audio.play();
+                toggleBtn.classList.add('playing');
+                iconMuted.style.display = 'none';
+                iconPlaying.style.display = 'block';
+            } else {
+                audio.pause();
+                toggleBtn.classList.remove('playing');
+                iconMuted.style.display = 'block';
+                iconPlaying.style.display = 'none';
+            }
+        }
+
+        // --- PETAL ANIMATIONS ---
+        // Global Petals (Background)
+        document.addEventListener('DOMContentLoaded', function() {
+            const container = document.getElementById('global-petals');
+            const numPetals = 25; 
+
+            for (let i = 0; i < numPetals; i++) {
+                const petal = document.createElement('div');
+                petal.classList.add('global-petal');
+                
+                const size = Math.random() * 12 + 6; 
+                const left = Math.random() * 100; 
+                const duration = Math.random() * 15 + 10; 
+                const delay = Math.random() * 20; 
+                const colors = ['#86147B', '#a32d96', '#ffffff'];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+
+                petal.style.width = `${size}px`;
+                petal.style.height = `${size}px`;
+                petal.style.left = `${left}%`;
+                petal.style.backgroundColor = color;
+                petal.style.animationDuration = `${duration}s`;
+                petal.style.animationDelay = `-${delay}s`;
+
+                container.appendChild(petal);
+            }
+        });
+
+        // Click Petal Pop
+        function createPetals(e) {
+            const button = e.target.closest('.btn') || e.target.closest('.btn-nav');
+            if (!button) return;
+
+            const centerX = e.clientX;
+            const centerY = e.clientY;
+            const scrollX = window.scrollX;
+            const scrollY = window.scrollY;
+
+            for (let i = 0; i < 15; i++) {
+                const petal = document.createElement('div');
+                petal.classList.add('petal-pop');
+                
+                const colors = ['#86147B', '#a32d96', '#ffffff', '#F3E9DC', '#e5d5c5'];
+                petal.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = 40 + Math.random() * 60;
+                const tx = Math.cos(angle) * velocity;
+                const ty = Math.sin(angle) * velocity;
+                const rot = Math.random() * 360;
+
+                petal.style.setProperty('--tx', `${tx}px`);
+                petal.style.setProperty('--ty', `${ty}px`);
+                petal.style.setProperty('--rot', `${rot}deg`);
+                
+                petal.style.left = `${centerX + scrollX}px`;
+                petal.style.top = `${centerY + scrollY}px`;
+
+                document.body.appendChild(petal);
+                setTimeout(() => petal.remove(), 1000);
+            }
+        }
+        document.addEventListener('click', createPetals);
+    </script>
+</body>
+</html>
